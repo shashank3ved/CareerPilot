@@ -37,8 +37,8 @@ public class AuthController : ControllerBase
             new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
-                SameSite = SameSiteMode.Lax,
+                Secure = true,
+                SameSite = SameSiteMode.None,
                 Path = "/api/auth",
                 Expires = DateTimeOffset.UtcNow.AddDays(
                     _jwtSettings.RefreshTokenExpiryDays
@@ -63,8 +63,8 @@ public class AuthController : ControllerBase
             new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
-                SameSite = SameSiteMode.Lax,
+                Secure = true,
+                SameSite = SameSiteMode.None,
                 Path = "/api/auth",
                 Expires = DateTimeOffset.UtcNow.AddDays(
                     _jwtSettings.RefreshTokenExpiryDays
@@ -85,8 +85,8 @@ public class AuthController : ControllerBase
         Response.Cookies.Delete("refreshToken", new CookieOptions
         {
             HttpOnly = true,
-            Secure = Request.IsHttps,
-            SameSite = SameSiteMode.Lax,
+            Secure = true,
+            SameSite = SameSiteMode.None,
             Path = "/api/auth"
         });
 
