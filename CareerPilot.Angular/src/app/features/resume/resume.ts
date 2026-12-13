@@ -543,18 +543,11 @@ export class ResumePage implements OnInit {
         }
       },
       error: (err) => {
-        
-        console.error('RESUME UPLOAD ERROR:', err);
-        console.error('HTTP STATUS:', err?.status);
-        console.error('ERROR BODY:', err?.error);
-        console.error('ERROR MESSAGE:', err?.message);
-
         this.uploading.set(false);
         this.uploadProgress.set(0);
+        
         const message = parseApiError(err).message;
-        this.validationError.set(
-          `Debug: HTTP ${err?.status} | ${err?.message}`
-        );
+        this.validationError.set(message);
         this.notificationService.error(message);
       },
     });
