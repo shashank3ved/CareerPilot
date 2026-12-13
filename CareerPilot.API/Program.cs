@@ -140,6 +140,12 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    message = "CareerPilot API is running",
+    status = "Healthy"
+}));
+
 app.MapControllers();
 
 app.Run();
