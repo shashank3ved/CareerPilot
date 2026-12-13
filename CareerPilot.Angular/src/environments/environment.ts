@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://localhost:5132/api',
+  apiBaseUrl: 'https://careerpilot-api.up.railway.app/api',
 };
