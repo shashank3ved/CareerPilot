@@ -15,6 +15,7 @@ export class ResumeService {
     return this.http.post<Resume>(API_ENDPOINTS.resumes.upload, formData, {
       reportProgress: true,
       observe: 'events',
+      withCredentials: true,
     });
   }
 
