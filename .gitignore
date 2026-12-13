@@ -1,0 +1,28 @@
+
+# .NET build files
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# User secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Resume uploads
+**/Storage/Resumes/
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+npm-debug.log*
+
+# IDE and OS
+.idea/
+.DS_Store
+Thumbs.db
