@@ -6,6 +6,7 @@ CareerPilot is a full-stack student career readiness platform designed to help s
 
 - **Frontend:** https://careerpilot-bbk.vercel.app
 - **Backend API:** https://careerpilot-api.up.railway.app
+- **GitHub Repository:** https://github.com/shashank3ved/CareerPilot
 
 ## Key Features
 
@@ -13,7 +14,7 @@ CareerPilot is a full-stack student career readiness platform designed to help s
 - **Profile Management:** Manage personal and academic information.
 - **Skills Management:** Add, update, and manage technical skills.
 - **Job Discovery:** Browse jobs with search and filtering options.
-- **Job Matching:** Calculate job compatibility based on the user's skills and identify missing skills.
+- **Job Matching:** Calculate job compatibility based on user skills and identify missing skills.
 - **Resume Management:** Upload, analyze, view, and delete resumes.
 - **AI Resume Analysis:** Extract resume content and generate career-related feedback.
 - **Mock Interviews:** Practice topic-based interviews and receive AI-generated feedback.
@@ -21,20 +22,20 @@ CareerPilot is a full-stack student career readiness platform designed to help s
 
 ## Technology Stack
 
-| Layer          | Technologies                      |
-|----------------|-----------------------------------|
-| Frontend       | Angular 21, TypeScript, Bootstrap |
-| Backend        | ASP.NET Core Web API, .NET 10     |
-| Database       | MySQL                             |
-| ORM            | Entity Framework Core             |
-| Authentication | JWT, Refresh Tokens               |
-| AI Integration | Gemini API                        |
-| Deployment     | Vercel, Railway                   |
-| CI             | GitHub Actions                    |
+| Layer | Technologies |
+|---|---|
+| Frontend | Angular 21, TypeScript, Bootstrap |
+| Backend | ASP.NET Core Web API, .NET 10 |
+| Database | MySQL |
+| ORM | Entity Framework Core |
+| Authentication | JWT, Refresh Tokens |
+| AI Integration | Gemini API |
+| Deployment | Vercel, Railway |
+| Continuous Integration | GitHub Actions |
 
 ## Architecture
 
-The application follows a simple frontend-backend architecture.
+CareerPilot follows a frontend-backend architecture.
 
 - **Angular Frontend:** Handles the user interface, navigation, forms, and API communication.
 - **ASP.NET Core Web API:** Handles business logic, authentication, validation, and application services.
@@ -43,6 +44,7 @@ The application follows a simple frontend-backend architecture.
 
 ## Project Structure
 
+```text
 CareerPilot/
 ├── .github/
 │   └── workflows/
@@ -59,7 +61,9 @@ CareerPilot/
 │   └── Helpers/
 ├── CareerPilot.Angular/
 │   └── src/
-└── CareerPilot.slnx
+├── CareerPilot.slnx
+└── README.md
+```
 
 ## Local Setup
 
@@ -91,11 +95,6 @@ Configure the required settings using .NET User Secrets:
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "YOUR_MYSQL_CONNECTION_STRING"
 dotnet user-secrets set "Jwt:SecretKey" "YOUR_JWT_SECRET_KEY"
 dotnet user-secrets set "Gemini:ApiKey" "YOUR_GEMINI_API_KEY"
-```
-
-Configure the allowed frontend origin:
-
-```bash
 dotnet user-secrets set "AllowedOrigins:0" "http://localhost:3000"
 ```
 
@@ -111,12 +110,18 @@ Run the backend:
 dotnet run
 ```
 
+The local API runs at:
+
+```text
+http://localhost:5132
+```
+
 ### 3. Frontend Setup
 
-Open another terminal:
+Open another terminal and navigate to the Angular project:
 
 ```bash
-cd CareerPilot/CareerPilot.Angular
+cd CareerPilot.Angular
 ```
 
 Install dependencies:
@@ -131,7 +136,7 @@ Start the frontend:
 npm run dev
 ```
 
-Open:
+Open the application at:
 
 ```text
 http://localhost:3000
@@ -141,27 +146,40 @@ Ensure the frontend development API URL points to the locally running backend.
 
 ## Build and Quality Checks
 
-### Backend
+### Backend Build
+
+Run from the solution root:
 
 ```bash
 dotnet build CareerPilot.slnx --configuration Release
 ```
 
-### Frontend
+### Frontend Lint
+
+Run from the Angular project directory:
 
 ```bash
-cd CareerPilot.Angular
 npm run lint
+```
+
+### Frontend Production Build
+
+```bash
 npm run build
 ```
 
+The production build output is generated inside the `dist` directory.
+
 ## Continuous Integration
 
-CareerPilot uses GitHub Actions for automated CI.
+CareerPilot uses GitHub Actions for automated Continuous Integration (CI).
 
-The workflow runs on pushes and pull requests targeting the `main` branch.
+The workflow is triggered by:
 
-It performs:
+- Pushes to the `main` branch.
+- Pull requests targeting the `main` branch.
+
+It performs the following checks:
 
 - Backend dependency restoration and Release build.
 - Frontend dependency installation.
@@ -174,7 +192,7 @@ It performs:
 - **Backend:** Deployed on Railway.
 - **Database:** MySQL hosted on Railway.
 
-The frontend and backend are deployed independently through their GitHub integrations.
+The frontend and backend use their respective GitHub integrations for automatic deployment.
 
 ## Security
 
@@ -196,5 +214,5 @@ The frontend and backend are deployed independently through their GitHub integra
 
 **Shashank Trivedi**
 
-GitHub: https://github.com/shashank3ved  
-LinkedIn: https://www.linkedin.com/in/shashank3vedi
+- GitHub: https://github.com/shashank3ved
+- LinkedIn: https://www.linkedin.com/in/shashank3vedi/
