@@ -4,6 +4,7 @@ using CareerPilot.API.DTOs.Auth;
 using CareerPilot.API.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Antiforgery;
 
 namespace CareerPilot.API.Controllers;
 
@@ -13,12 +14,28 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
     private readonly JwtSettings _jwtSettings;
+    private readonly IAntiforgery _antiforgery;
+    private readonly IWebHostEnvironment _environment;
 
-    public AuthController(IAuthService authService, JwtSettings jwtSettings)
+    public AuthController(IAuthService authService, JwtSettings jwtSettings,IAntiforgery antiforgery, IWebHostEnvironment environment)
     {
         _authService = authService;
         _jwtSettings = jwtSettings; 
+        _antiforgery = antiforgery;
+        _environment = environment;
     }
+
+    [HttpGet("csrf-token")]
+    [AllowAnonymous]
+    public IActionResult GetCsrfToken()
+    {
+        var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+
+        return Ok(new
+        {
+            token = tokens.RequestToken
+        });
+    }    
 
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequestDto request)
@@ -28,6 +45,7 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    [ValidateAntiForgeryToken]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequestDto request)
     {
@@ -37,8 +55,8 @@ public class AuthController : ControllerBase
             new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.None,
+                Secure = !_environment.IsDevelopment() || Request.IsHttps,
+                SameSite = _environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
                 Path = "/api/auth",
                 Expires = DateTimeOffset.UtcNow.AddDays(
                     _jwtSettings.RefreshTokenExpiryDays
@@ -49,6 +67,7 @@ public class AuthController : ControllerBase
     }
 
 
+    [ValidateAntiForgeryToken]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh()
     {
@@ -63,8 +82,8 @@ public class AuthController : ControllerBase
             new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.None,
+                Secure = !_environment.IsDevelopment() || Request.IsHttps,
+                SameSite = _environment.IsDevelopment()? SameSiteMode.Lax: SameSiteMode.None,
                 Path = "/api/auth",
                 Expires = DateTimeOffset.UtcNow.AddDays(
                     _jwtSettings.RefreshTokenExpiryDays
@@ -75,6 +94,7 @@ public class AuthController : ControllerBase
     }
 
 
+    [ValidateAntiForgeryToken]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
@@ -85,8 +105,8 @@ public class AuthController : ControllerBase
         Response.Cookies.Delete("refreshToken", new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.None,
+            Secure = !_environment.IsDevelopment() || Request.IsHttps,
+            SameSite = _environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
             Path = "/api/auth"
         });
 

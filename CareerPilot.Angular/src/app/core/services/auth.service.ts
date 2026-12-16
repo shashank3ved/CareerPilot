@@ -33,6 +33,7 @@ export class AuthService {
   private accessToken: string | null = null;
   private refreshInFlight$: Observable<string> | null = null;
   private initPromise: Promise<void> | null = null;
+  private csrfToken: string | null = null;
 
   private readonly _currentUser = signal<User | null>(null);
   private readonly _sessionInitialized = signal<boolean>(false);
@@ -43,6 +44,25 @@ export class AuthService {
 
   getAccessToken(): string | null {
     return this.accessToken;
+  }
+
+  private fetchCsrfToken(): Observable<string> {
+    return this.http
+      .get<{ token: string }>(API_ENDPOINTS.auth.csrfToken, {
+        withCredentials: true,
+      })
+      .pipe(
+        map((response) => {
+          if (!response?.token) {
+            throw new Error('CSRF token was not received.');
+          }
+
+          return response.token;
+        }),
+        tap((token) => {
+          this.csrfToken = token;
+        }),
+      );
   }
 
   /**
@@ -80,18 +100,30 @@ export class AuthService {
   }
 
   login(payload: LoginRequest): Observable<User> {
-    return this.http
-      .post<AuthResponse>(API_ENDPOINTS.auth.login, payload, { withCredentials: true })
-      .pipe(
-        switchMap((response) => {
-          this.accessToken = response.accessToken;
-          if (response.user) {
-            this._currentUser.set(response.user);
-            return of(response.user);
-          }
-          return this.fetchCurrentUser();
-        }),
-      );
+    return this.fetchCsrfToken().pipe(
+      switchMap((token) =>
+        this.http.post<AuthResponse>(
+          API_ENDPOINTS.auth.login,
+          payload,
+          {
+            withCredentials: true,
+            headers: {
+              'X-CSRF-TOKEN': token,
+            },
+          },
+        ),
+      ),
+      switchMap((response) => {
+        this.accessToken = response.accessToken;
+
+        if (response.user) {
+          this._currentUser.set(response.user);
+          return of(response.user);
+        }
+
+        return this.fetchCurrentUser();
+      }),
+    );
   }
 
   register(payload: RegisterRequest): Observable<AuthResponse | User | void> {
@@ -115,44 +147,68 @@ export class AuthService {
       return this.refreshInFlight$;
     }
 
-    this.refreshInFlight$ = this.http
-      .post<AuthResponse>(API_ENDPOINTS.auth.refresh, {}, { withCredentials: true })
-      .pipe(
-        map((response) => {
-          if (!response?.accessToken) {
-            throw new Error('Refresh response did not contain an access token.');
-          }
-          this.accessToken = response.accessToken;
-          if (response.user) {
-            this._currentUser.set(response.user);
-          }
-          return response.accessToken;
-        }),
-        catchError((err) => {
-          this.clearAuthState();
-          return throwError(() => err);
-        }),
-        finalize(() => {
-          this.refreshInFlight$ = null;
-        }),
-        shareReplay(1),
-      );
+    this.refreshInFlight$ = this.fetchCsrfToken().pipe(
+      switchMap((token) =>
+        this.http.post<AuthResponse>(
+          API_ENDPOINTS.auth.refresh,
+          {},
+          {
+            withCredentials: true,
+            headers: {
+              'X-CSRF-TOKEN': token,
+            },
+          },
+        ),
+      ),
+      map((response) => {
+        if (!response?.accessToken) {
+          throw new Error('Refresh response did not contain an access token.');
+        }
+
+        this.accessToken = response.accessToken;
+
+        if (response.user) {
+          this._currentUser.set(response.user);
+        }
+
+        return response.accessToken;
+      }),
+      catchError((err) => {
+        this.clearAuthState();
+        return throwError(() => err);
+      }),
+      finalize(() => {
+        this.refreshInFlight$ = null;
+      }),
+      shareReplay(1),
+    );
 
     return this.refreshInFlight$;
   }
 
   logout(redirectToLogin = true): Observable<void> {
-    return this.http
-      .post<void>(API_ENDPOINTS.auth.logout, {}, { withCredentials: true })
-      .pipe(
-        catchError(() => of(undefined)),
-        finalize(() => {
-          this.clearAuthState();
-          if (redirectToLogin) {
-            void this.router.navigate(['/login']);
-          }
-        }),
-      );
+    return this.fetchCsrfToken().pipe(
+      switchMap((token) =>
+        this.http.post<void>(
+          API_ENDPOINTS.auth.logout,
+          {},
+          {
+            withCredentials: true,
+            headers: {
+              'X-CSRF-TOKEN': token,
+            },
+          },
+        ),
+      ),
+      catchError(() => of(undefined)),
+      finalize(() => {
+        this.clearAuthState();
+
+        if (redirectToLogin) {
+          void this.router.navigate(['/login']);
+        }
+      }),
+    );
   }
 
   updateUserSummary(partial: Partial<User>): void {

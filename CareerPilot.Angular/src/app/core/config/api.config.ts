@@ -10,6 +10,7 @@ const encode = (id: string | number): string => encodeURIComponent(String(id));
 
 export const API_ENDPOINTS = {
   auth: {
+    csrfToken: `${API_BASE_URL}/auth/csrf-token`,
     register: `${API_BASE_URL}/auth/register`,
     login: `${API_BASE_URL}/auth/login`,
     refresh: `${API_BASE_URL}/auth/refresh`,
